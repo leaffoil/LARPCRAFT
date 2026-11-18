@@ -32,17 +32,18 @@ public class LarpCommand {
                     Commands.literal("unlarp")
                             .executes(LarpCommand::unlarp)
             );
+            dispatcher.register(
+                    Commands.literal("larpinfo")
+                            .executes(LarpCommand::infoForSelf)
+                            .then(Commands.argument("name", StringArgumentType.word())
+                                    .suggests(LarpCommand::suggestCharacters)
+                                    .executes(LarpCommand::infoForName))
+            );
         });
     }
 
     private static int listCharacters(CommandContext<CommandSourceStack> context) {
-        List<String> names = new ArrayList<>();
-        for (LarpCharacter character : CharacterRegistry.all()) {
-            names.add(character.id());
-        }
-        String message = "Usage: /larp <name>. Available: " + String.join(", ", names);
-
-        context.getSource().sendSuccess(() -> Component.literal(message), false);
+        reply(context, "Usage: /larp <name>. Available: " + characterIds());
         return 1;
     }
 
@@ -58,7 +59,6 @@ public class LarpCommand {
         LarpCharacter character = found.get();
         ServerPlayer player = context.getSource().getPlayerOrException();
 
-
         SkillItems.removeAll(player);
         PassiveAbilities.clearPassives(player);
 
@@ -66,17 +66,10 @@ public class LarpCommand {
         PassiveAbilities.apply(player, character.id());
         SkillItems.give(player, character.id());
 
-        context.getSource().sendSuccess(
-                () -> Component.literal("You are now larping as " + character.displayName() + ". " + character.description()),
-                false
-        );
-        context.getSource().sendSuccess(
-                () -> Component.literal(ActiveAbilities.describe(character.id())),
-                false
-        );
+        reply(context, "You are now larping as " + character.displayName() + ". " + character.description());
+        reply(context, ActiveAbilities.describe(character.id()));
         return 1;
     }
-
 
     private static int unlarp(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
@@ -90,10 +83,49 @@ public class LarpCommand {
         SkillItems.removeAll(player);
         PassiveAbilities.clearPassives(player);
 
-        context.getSource().sendSuccess(() -> Component.literal("You stopped larping."), false);
+        reply(context, "You stopped larping.");
         return 1;
     }
 
+    private static int infoForSelf(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        Optional<String> chosen = PlayerCharacters.get(player.getUUID());
+
+        if (chosen.isEmpty()) {
+            reply(context, "Usage: /larpinfo <name>. Available: " + characterIds());
+            return 1;
+        }
+        return showInfo(context, chosen.get());
+    }
+
+    private static int infoForName(CommandContext<CommandSourceStack> context) {
+        String name = StringArgumentType.getString(context, "name");
+        return showInfo(context, name);
+    }
+
+    private static int showInfo(CommandContext<CommandSourceStack> context, String name) {
+        Optional<LarpCharacter> found = CharacterRegistry.get(name);
+
+        if (found.isEmpty()) {
+            context.getSource().sendFailure(Component.literal("Unknown character: " + name));
+            return 0;
+        }
+
+        reply(context, CharacterInfo.text(found.get()));
+        return 1;
+    }
+
+    private static void reply(CommandContext<CommandSourceStack> context, String message) {
+        context.getSource().sendSuccess(() -> Component.literal(message), false);
+    }
+
+    private static String characterIds() {
+        List<String> ids = new ArrayList<>();
+        for (LarpCharacter character : CharacterRegistry.all()) {
+            ids.add(character.id());
+        }
+        return String.join(", ", ids);
+    }
 
     private static CompletableFuture<Suggestions> suggestCharacters(
             CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
