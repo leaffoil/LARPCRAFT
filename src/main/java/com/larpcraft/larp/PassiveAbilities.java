@@ -6,9 +6,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
 public class PassiveAbilities {
-
-    // Effects last 300 ticks (15 seconds) and are refreshed every 100 ticks (5 seconds).
-    // Minecraft runs 20 ticks per second.
     private static final int DURATION = 300;
     private static final int REFRESH_INTERVAL = 100;
 

@@ -8,6 +8,9 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -50,6 +53,7 @@ public class ActiveAbilities {
             if (last != null && now - last < cooldown) {
                 int secondsLeft = (cooldown - (now - last)) / 20 + 1;
                 serverPlayer.sendSystemMessage(Component.literal("Skill on cooldown: " + secondsLeft + "s"));
+                sound(level, serverPlayer, SoundEvents.DISPENSER_FAIL, 1.0f, 1.0f); // NEW
                 return InteractionResult.FAIL;
             }
 
@@ -83,10 +87,12 @@ public class ActiveAbilities {
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 3, false, true, true));
                     target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false, true));
                 }
+                sound(level, player, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0f, 0.7f);
                 say(player, "Cursed Technique Lapse: Blue!");
             }
             case 2 -> { // Infinity
                 player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100, 4, false, true, true));
+                sound(level, player, SoundEvents.BEACON_ACTIVATE, 1.0f, 1.5f);
                 say(player, "Infinity!");
             }
             case 3 -> { // Hollow Purple
@@ -94,6 +100,7 @@ public class ActiveAbilities {
                     target.addEffect(new MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 2, false, true, true));
                     target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1, false, true, true));
                 }
+                sound(level, player, SoundEvents.WARDEN_SONIC_BOOM, 1.0f, 1.0f);
                 say(player, "Hollow Purple!");
             }
             default -> {
@@ -106,6 +113,7 @@ public class ActiveAbilities {
             case 1 -> { // Observe
                 player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 200, 0, false, false, true));
                 player.addEffect(new MobEffectInstance(MobEffects.SPEED, 200, 2, false, true, true));
+                sound(level, player, SoundEvents.ENDERMAN_TELEPORT, 1.0f, 1.2f);
                 say(player, "Observe...");
             }
             case 2 -> { // Manipulate
@@ -113,6 +121,7 @@ public class ActiveAbilities {
                     target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1, false, true, true));
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 1, false, true, true));
                 }
+                sound(level, player, SoundEvents.EVOKER_CAST_SPELL, 1.0f, 0.9f);
                 say(player, "Everything is going as planned.");
             }
             case 3 -> { // White Room
@@ -123,6 +132,7 @@ public class ActiveAbilities {
                 player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 300, 1, false, true, true));
                 player.addEffect(new MobEffectInstance(MobEffects.SPEED, 300, 3, false, true, true));
                 player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 300, 0, false, true, true));
+                sound(level, player, SoundEvents.END_PORTAL_SPAWN, 1.0f, 1.0f);
                 say(player, "Welcome to the White Room.");
             }
             default -> {
@@ -139,11 +149,16 @@ public class ActiveAbilities {
         );
     }
 
+
+    private static void sound(Level level, ServerPlayer player, SoundEvent sound, float volume, float pitch) {
+        level.playSound(null, player.blockPosition(), sound, SoundSource.PLAYERS, volume, pitch);
+    }
+
     private static void say(ServerPlayer player, String text) {
         player.sendSystemMessage(Component.literal(text));
     }
 
-    // Text shown to the player when they pick a character.
+
     public static String describe(String characterId) {
         return switch (characterId) {
             case "gojo" -> "Passive: Six Eyes (always on)\n"

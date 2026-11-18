@@ -35,7 +35,6 @@ public class LarpCommand {
         });
     }
 
-    // Runs for: /larp
     private static int listCharacters(CommandContext<CommandSourceStack> context) {
         List<String> names = new ArrayList<>();
         for (LarpCharacter character : CharacterRegistry.all()) {
@@ -47,7 +46,6 @@ public class LarpCommand {
         return 1;
     }
 
-    // Runs for: /larp <name>
     private static int selectCharacter(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         String name = StringArgumentType.getString(context, "name");
         Optional<LarpCharacter> found = CharacterRegistry.get(name);
@@ -60,7 +58,7 @@ public class LarpCommand {
         LarpCharacter character = found.get();
         ServerPlayer player = context.getSource().getPlayerOrException();
 
-        // Clean up the previous character first, so nothing is duplicated or left over
+
         SkillItems.removeAll(player);
         PassiveAbilities.clearPassives(player);
 
@@ -79,7 +77,7 @@ public class LarpCommand {
         return 1;
     }
 
-    // Runs for: /unlarp
+
     private static int unlarp(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
 
@@ -96,7 +94,7 @@ public class LarpCommand {
         return 1;
     }
 
-    // Supplies the tab-complete list for the <name> argument
+
     private static CompletableFuture<Suggestions> suggestCharacters(
             CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
         String typed = builder.getRemainingLowerCase();
