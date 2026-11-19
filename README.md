@@ -18,3 +18,5 @@ October 24, 2026 - /larp <character> now shows the character's skills
 October 31, 2026 - Added character skills, items, and /unlarp
 
 November 3, 2026 - Now have a working .jar file
+
+November 18, 2026 - Added sound and larpinfo command
