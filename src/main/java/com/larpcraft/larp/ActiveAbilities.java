@@ -15,17 +15,16 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public class ActiveAbilities {
 
-    // Cooldowns in ticks (20 ticks = 1 second)
-    private static final int COOLDOWN_SKILL_1 = 400;   // 20 seconds
-    private static final int COOLDOWN_SKILL_2 = 600;   // 30 seconds
-    private static final int COOLDOWN_ULTIMATE = 2400; // 120 seconds
+    private static final int COOLDOWN_SKILL_1 = 400;
+    private static final int COOLDOWN_SKILL_2 = 600;
+    private static final int COOLDOWN_ULTIMATE = 2400;
 
-    // "playerUUID:slot" -> server tick when that skill was last used
     private static final Map<String, Integer> LAST_USED = new HashMap<>();
 
     public static void register() {
@@ -53,12 +52,16 @@ public class ActiveAbilities {
             if (last != null && now - last < cooldown) {
                 int secondsLeft = (cooldown - (now - last)) / 20 + 1;
                 serverPlayer.sendSystemMessage(Component.literal("Skill on cooldown: " + secondsLeft + "s"));
-                sound(level, serverPlayer, SoundEvents.DISPENSER_FAIL, 1.0f, 1.0f); // NEW
+                sound(level, serverPlayer, SoundEvents.DISPENSER_FAIL, 1.0f, 1.0f);
+                return InteractionResult.FAIL;
+            }
+
+            boolean used = activate(serverPlayer, level, characterId, slot);
+            if (!used) {
                 return InteractionResult.FAIL;
             }
 
             LAST_USED.put(key, now);
-            activate(serverPlayer, level, characterId, slot);
             return InteractionResult.SUCCESS;
         });
     }
@@ -71,32 +74,33 @@ public class ActiveAbilities {
         };
     }
 
-    private static void activate(ServerPlayer player, Level level, String characterId, int slot) {
-        switch (characterId) {
+    private static boolean activate(ServerPlayer player, Level level, String characterId, int slot) {
+        return switch (characterId) {
             case "gojo" -> gojo(player, level, slot);
             case "ayanokoji" -> ayanokoji(player, level, slot);
-            default -> {
-            }
-        }
+            case "goku" -> goku(player, level, slot);
+            case "yagami" -> yagami(player, level, slot);
+            default -> false;
+        };
     }
 
-    private static void gojo(ServerPlayer player, Level level, int slot) {
+    private static boolean gojo(ServerPlayer player, Level level, int slot) {
         switch (slot) {
-            case 1 -> { // Blue
-                for (LivingEntity target : nearby(player, level, 8)) {
+            case 1 -> {
+                for (LivingEntity target : nearbyHostile(player, level, 8)) {
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 3, false, true, true));
                     target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false, true));
                 }
                 sound(level, player, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0f, 0.7f);
                 say(player, "Cursed Technique Lapse: Blue!");
             }
-            case 2 -> { // Infinity
+            case 2 -> {
                 player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100, 4, false, true, true));
                 sound(level, player, SoundEvents.BEACON_ACTIVATE, 1.0f, 1.5f);
                 say(player, "Infinity!");
             }
-            case 3 -> { // Hollow Purple
-                for (LivingEntity target : nearby(player, level, 10)) {
+            case 3 -> {
+                for (LivingEntity target : nearbyHostile(player, level, 10)) {
                     target.addEffect(new MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 2, false, true, true));
                     target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1, false, true, true));
                 }
@@ -104,28 +108,30 @@ public class ActiveAbilities {
                 say(player, "Hollow Purple!");
             }
             default -> {
+                return false;
             }
         }
+        return true;
     }
 
-    private static void ayanokoji(ServerPlayer player, Level level, int slot) {
+    private static boolean ayanokoji(ServerPlayer player, Level level, int slot) {
         switch (slot) {
-            case 1 -> { // Observe
+            case 1 -> {
                 player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 200, 0, false, false, true));
                 player.addEffect(new MobEffectInstance(MobEffects.SPEED, 200, 2, false, true, true));
                 sound(level, player, SoundEvents.ENDERMAN_TELEPORT, 1.0f, 1.2f);
                 say(player, "Observe...");
             }
-            case 2 -> { // Manipulate
-                for (LivingEntity target : nearby(player, level, 8)) {
+            case 2 -> {
+                for (LivingEntity target : nearbyHostile(player, level, 8)) {
                     target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1, false, true, true));
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 1, false, true, true));
                 }
                 sound(level, player, SoundEvents.EVOKER_CAST_SPELL, 1.0f, 0.9f);
                 say(player, "Everything is going as planned.");
             }
-            case 3 -> { // White Room
-                for (LivingEntity target : nearby(player, level, 12)) {
+            case 3 -> {
+                for (LivingEntity target : nearbyHostile(player, level, 12)) {
                     target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 200, 0, false, true, true));
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 2, false, true, true));
                 }
@@ -136,12 +142,91 @@ public class ActiveAbilities {
                 say(player, "Welcome to the White Room.");
             }
             default -> {
+                return false;
             }
         }
+        return true;
     }
 
-    // All living things within `radius` blocks of the player, except the player.
-    private static List<LivingEntity> nearby(ServerPlayer player, Level level, double radius) {
+    private static boolean goku(ServerPlayer player, Level level, int slot) {
+        switch (slot) {
+            case 1 -> {
+                for (LivingEntity target : nearbyHostile(player, level, 10)) {
+                    target.addEffect(new MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 1, false, true, true));
+                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1, false, true, true));
+                }
+                sound(level, player, SoundEvents.BLAZE_SHOOT, 1.0f, 0.6f);
+                say(player, "Kame... hame... HA!");
+            }
+            case 2 -> {
+                player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 200, 1, false, true, true));
+                player.addEffect(new MobEffectInstance(MobEffects.SPEED, 200, 2, false, true, true));
+                player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 300, 2, false, true, true));
+                sound(level, player, SoundEvents.FIRECHARGE_USE, 1.0f, 0.8f);
+                say(player, "Kaioken!");
+            }
+            case 3 -> {
+                player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 600, 2, false, true, true));
+                player.addEffect(new MobEffectInstance(MobEffects.SPEED, 600, 2, false, true, true));
+                player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 600, 1, false, true, true));
+                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 600, 0, false, true, true));
+                player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 600, 1, false, true, true));
+                player.addEffect(new MobEffectInstance(MobEffects.GLOWING, 600, 0, false, false, true));
+                sound(level, player, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.0f, 1.0f);
+                say(player, "Super Saiyan!");
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean yagami(ServerPlayer player, Level level, int slot) {
+        switch (slot) {
+            case 1 -> {
+                LivingEntity target = nearestHostile(player, level, 15);
+                if (target == null) {
+                    say(player, "No hostile target nearby.");
+                    return false;
+                }
+                target.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 2, false, true, true));
+                sound(level, player, SoundEvents.BOOK_PAGE_TURN, 1.0f, 0.8f);
+                say(player, "A name is written in the Death Note.");
+            }
+            case 2 -> {
+                for (LivingEntity target : nearbyAll(player, level, 24)) {
+                    target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 300, 0, false, false, true));
+                }
+                sound(level, player, SoundEvents.BEACON_POWER_SELECT, 1.0f, 1.4f);
+                say(player, "Shinigami Eyes.");
+            }
+            case 3 -> {
+                for (LivingEntity target : nearbyHostile(player, level, 20)) {
+                    target.addEffect(new MobEffectInstance(MobEffects.WITHER, 200, 1, false, true, true));
+                    target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1, false, true, true));
+                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 1, false, true, true));
+                }
+                player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 200, 1, false, true, true));
+                sound(level, player, SoundEvents.WITHER_AMBIENT, 1.0f, 0.8f);
+                say(player, "I am the god of the new world.");
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static List<LivingEntity> nearbyHostile(ServerPlayer player, Level level, double radius) {
+        return level.getEntitiesOfClass(
+                LivingEntity.class,
+                player.getBoundingBox().inflate(radius),
+                entity -> entity != player && entity instanceof Enemy
+        );
+    }
+
+    private static List<LivingEntity> nearbyAll(ServerPlayer player, Level level, double radius) {
         return level.getEntitiesOfClass(
                 LivingEntity.class,
                 player.getBoundingBox().inflate(radius),
@@ -149,6 +234,18 @@ public class ActiveAbilities {
         );
     }
 
+    private static LivingEntity nearestHostile(ServerPlayer player, Level level, double radius) {
+        LivingEntity best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (LivingEntity entity : nearbyHostile(player, level, radius)) {
+            double distance = player.distanceToSqr(entity);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = entity;
+            }
+        }
+        return best;
+    }
 
     private static void sound(Level level, ServerPlayer player, SoundEvent sound, float volume, float pitch) {
         level.playSound(null, player.blockPosition(), sound, SoundSource.PLAYERS, volume, pitch);
@@ -157,7 +254,6 @@ public class ActiveAbilities {
     private static void say(ServerPlayer player, String text) {
         player.sendSystemMessage(Component.literal(text));
     }
-
 
     public static String describe(String characterId) {
         return switch (characterId) {
@@ -169,6 +265,14 @@ public class ActiveAbilities {
                     + "Skill 1 (Book): Observe\n"
                     + "Skill 2 (Fermented Spider Eye): Manipulate\n"
                     + "Ultimate (Echo Shard): White Room";
+            case "goku" -> "Passive: Saiyan Blood (always on)\n"
+                    + "Skill 1 (Blaze Powder): Kamehameha\n"
+                    + "Skill 2 (Sugar): Kaioken\n"
+                    + "Ultimate (Gold Ingot): Super Saiyan";
+            case "yagami" -> "Passive: Kira's Intellect (always on)\n"
+                    + "Skill 1 (Paper): Death Note\n"
+                    + "Skill 2 (Clock): Shinigami Eyes\n"
+                    + "Ultimate (Netherite Ingot): Judgment of the New World";
             default -> "";
         };
     }
