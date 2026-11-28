@@ -20,3 +20,5 @@ October 31, 2026 - Added character skills, items, and /unlarp
 November 3, 2026 - Now have a working .jar file
 
 November 18, 2026 - Added sound and larpinfo command
+
+November 28, 2026 - Working on Goku and Light Yagami, and making skills only hit hostile mobs
