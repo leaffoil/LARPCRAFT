@@ -13,11 +13,9 @@ import net.minecraft.world.item.Items;
 
 public class SkillItems {
 
-    // One skill item: which vanilla item it is, and the name we give it.
     private record Def(Item item, String name) {
     }
 
-    // The order of each list is the skill slot: 1st = skill 1, 2nd = skill 2, 3rd = ultimate.
     private static final Map<String, List<Def>> ITEMS = Map.of(
             "gojo", List.of(
                     new Def(Items.AMETHYST_SHARD, "Blue"),
@@ -28,10 +26,19 @@ public class SkillItems {
                     new Def(Items.BOOK, "Observe"),
                     new Def(Items.FERMENTED_SPIDER_EYE, "Manipulate"),
                     new Def(Items.ECHO_SHARD, "White Room")
+            ),
+            "goku", List.of(
+                    new Def(Items.BLAZE_POWDER, "Kamehameha"),
+                    new Def(Items.SUGAR, "Kaioken"),
+                    new Def(Items.GOLD_INGOT, "Super Saiyan")
+            ),
+            "yagami", List.of(
+                    new Def(Items.PAPER, "Death Note"),
+                    new Def(Items.CLOCK, "Shinigami Eyes"),
+                    new Def(Items.NETHERITE_INGOT, "Judgment of the New World")
             )
     );
 
-    // Which skill slot (1, 2, 3) does this stack trigger for this character? 0 = none.
     public static int slotOf(String characterId, ItemStack stack) {
         List<Def> defs = ITEMS.get(characterId);
         if (defs == null) {
@@ -45,7 +52,6 @@ public class SkillItems {
         return 0;
     }
 
-    // Is this stack a skill item of ANY character?
     public static boolean isSkillItem(ItemStack stack) {
         for (List<Def> defs : ITEMS.values()) {
             for (Def def : defs) {
@@ -57,7 +63,6 @@ public class SkillItems {
         return false;
     }
 
-    // Gives the player the three named items for this character.
     public static void give(ServerPlayer player, String characterId) {
         List<Def> defs = ITEMS.get(characterId);
         if (defs == null) {
@@ -73,7 +78,6 @@ public class SkillItems {
         }
     }
 
-    // Removes every skill item (of any character) from the player's inventory.
     public static void removeAll(ServerPlayer player) {
         Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) {

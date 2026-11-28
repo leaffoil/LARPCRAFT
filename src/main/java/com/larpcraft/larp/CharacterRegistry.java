@@ -20,6 +20,16 @@ public class CharacterRegistry {
                 "Kiyotaka Ayanokoji",
                 "A calm, calculating observer who stays one step ahead."
         ));
+        add(new LarpCharacter(
+                "goku",
+                "Son Goku",
+                "A cheerful Saiyan warrior who never backs down from a fight."
+        ));
+        add(new LarpCharacter(
+                "yagami",
+                "Light Yagami",
+                "A brilliant student who holds the power of the Death Note."
+        ));
     }
 
     private static void add(LarpCharacter character) {
