@@ -30,6 +30,11 @@ public class CharacterRegistry {
                 "Light Yagami",
                 "A brilliant student who holds the power of the Death Note."
         ));
+        add(new LarpCharacter(
+                "herobrine",
+                "Herobrine",
+                "A silent figure with white eyes who haunts every world."
+        ));
     }
 
     private static void add(LarpCharacter character) {
