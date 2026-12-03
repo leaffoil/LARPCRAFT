@@ -37,6 +37,11 @@ public class SkillItems {
                     new Def(Items.CLOCK, "Shinigami Eyes"),
                     new Def(Items.NETHERITE_INGOT, "Judgment of the New World")
             )
+            "herobrine", List.of(
+                    new Def(Items.GHAST_TEAR, "Haunting Gaze"),
+                    new Def(Items.PHANTOM_MEMBRANE, "Phantom Step"),
+                    new Def(Items.DIAMOND, "Wrath of Herobrine")
+            )
     );
 
     public static int slotOf(String characterId, ItemStack stack) {
