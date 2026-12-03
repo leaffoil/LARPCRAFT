@@ -36,7 +36,7 @@ public class SkillItems {
                     new Def(Items.PAPER, "Death Note"),
                     new Def(Items.CLOCK, "Shinigami Eyes"),
                     new Def(Items.NETHERITE_INGOT, "Judgment of the New World")
-            )
+            ),
             "herobrine", List.of(
                     new Def(Items.GHAST_TEAR, "Haunting Gaze"),
                     new Def(Items.PHANTOM_MEMBRANE, "Phantom Step"),
