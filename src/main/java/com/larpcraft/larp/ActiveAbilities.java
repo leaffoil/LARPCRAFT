@@ -80,6 +80,7 @@ public class ActiveAbilities {
             case "ayanokoji" -> ayanokoji(player, level, slot);
             case "goku" -> goku(player, level, slot);
             case "yagami" -> yagami(player, level, slot);
+            case "herobrine" -> herobrine(player, level, slot);
             default -> false;
         };
     }
@@ -218,6 +219,41 @@ public class ActiveAbilities {
         return true;
     }
 
+    private static boolean herobrine(ServerPlayer player, Level level, int slot) {
+        switch (slot) {
+            case 1 -> {
+                for (LivingEntity target : nearbyHostile(player, level, 12)) {
+                    target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 160, 0, false, true, true));
+                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 160, 1, false, true, true));
+                }
+                sound(level, player, SoundEvents.ENDERMAN_STARE, 1.0f, 0.6f);
+                say(player, "...");
+            }
+            case 2 -> {
+                player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 160, 0, false, false, true));
+                player.addEffect(new MobEffectInstance(MobEffects.SPEED, 160, 1, false, true, true));
+                player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0, false, true, true));
+                sound(level, player, SoundEvents.PHANTOM_AMBIENT, 1.0f, 0.5f);
+                say(player, "You vanish into the dark.");
+            }
+            case 3 -> {
+                for (LivingEntity target : nearbyHostile(player, level, 16)) {
+                    target.addEffect(new MobEffectInstance(MobEffects.WITHER, 120, 2, false, true, true));
+                    target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 160, 1, false, true, true));
+                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 160, 1, false, true, true));
+                }
+                player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 240, 1, false, true, true));
+                player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 240, 0, false, true, true));
+                sound(level, player, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.0f, 0.5f);
+                say(player, "Herobrine is watching.");
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static List<LivingEntity> nearbyHostile(ServerPlayer player, Level level, double radius) {
         return level.getEntitiesOfClass(
                 LivingEntity.class,
@@ -273,6 +309,10 @@ public class ActiveAbilities {
                     + "Skill 1 (Paper): Death Note\n"
                     + "Skill 2 (Clock): Shinigami Eyes\n"
                     + "Ultimate (Netherite Ingot): Judgment of the New World";
+            case "herobrine" -> "Passive: Phantom Presence (always on)\n"
+                    + "Skill 1 (Ghast Tear): Haunting Gaze\n"
+                    + "Skill 2 (Phantom Membrane): Phantom Step\n"
+                    + "Ultimate (Diamond): Wrath of Herobrine";
             default -> "";
         };
     }

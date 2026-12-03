@@ -46,6 +46,10 @@ public class PassiveAbilities {
                 player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, DURATION, 0, true, false, true));
                 player.addEffect(new MobEffectInstance(MobEffects.HASTE, DURATION, 0, true, false, true));
             }
+            case "herobrine" -> {
+                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, DURATION, 0, true, false, true));
+                player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, DURATION, 0, true, false, true));
+            }
             default -> {
             }
         }
@@ -58,5 +62,6 @@ public class PassiveAbilities {
         player.removeEffect(MobEffects.STRENGTH);
         player.removeEffect(MobEffects.JUMP_BOOST);
         player.removeEffect(MobEffects.HASTE);
+        player.removeEffect(MobEffects.SLOW_FALLING);
     }
 }
