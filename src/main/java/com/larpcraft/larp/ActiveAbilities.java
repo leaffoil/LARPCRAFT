@@ -4,8 +4,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -45,7 +47,7 @@ public class ActiveAbilities {
                 return InteractionResult.PASS;
             }
 
-            String key = serverPlayer.getUUID() + ":" + slot;
+            String key = serverPlayer.getUUID() + ":" + characterId + ":" + slot;
             int cooldown = cooldownTicks(slot);
             int now = PassiveAbilities.currentTick();
             Integer last = LAST_USED.get(key);
@@ -64,6 +66,14 @@ public class ActiveAbilities {
             LAST_USED.put(key, now);
             return InteractionResult.SUCCESS;
         });
+
+        ServerPlayConnectionEvents.DISCONNECT.register((listener, server) ->
+                clearCooldowns(listener.player.getUUID()));
+    }
+
+    public static void clearCooldowns(UUID playerId) {
+        String prefix = playerId + ":";
+        LAST_USED.keySet().removeIf(key -> key.startsWith(prefix));
     }
 
     private static int cooldownTicks(int slot) {

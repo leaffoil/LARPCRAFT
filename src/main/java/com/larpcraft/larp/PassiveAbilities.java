@@ -1,7 +1,9 @@
 package com.larpcraft.larp;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
@@ -56,12 +58,19 @@ public class PassiveAbilities {
     }
 
     public static void clearPassives(ServerPlayer player) {
-        player.removeEffect(MobEffects.RESISTANCE);
-        player.removeEffect(MobEffects.SPEED);
-        player.removeEffect(MobEffects.NIGHT_VISION);
-        player.removeEffect(MobEffects.STRENGTH);
-        player.removeEffect(MobEffects.JUMP_BOOST);
-        player.removeEffect(MobEffects.HASTE);
-        player.removeEffect(MobEffects.SLOW_FALLING);
+        clearIfModApplied(player, MobEffects.RESISTANCE);
+        clearIfModApplied(player, MobEffects.SPEED);
+        clearIfModApplied(player, MobEffects.NIGHT_VISION);
+        clearIfModApplied(player, MobEffects.STRENGTH);
+        clearIfModApplied(player, MobEffects.JUMP_BOOST);
+        clearIfModApplied(player, MobEffects.HASTE);
+        clearIfModApplied(player, MobEffects.SLOW_FALLING);
+    }
+
+    private static void clearIfModApplied(ServerPlayer player, Holder<MobEffect> effect) {
+        MobEffectInstance instance = player.getEffect(effect);
+        if (instance != null && instance.isAmbient() && !instance.isVisible()) {
+            player.removeEffect(effect);
+        }
     }
 }

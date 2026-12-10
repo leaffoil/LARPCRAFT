@@ -1,8 +1,10 @@
 package com.larpcraft.larp;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +21,16 @@ public class LARPCRAFT implements ModInitializer {
 		LarpCommand.register();
 		PassiveAbilities.register();
 		ActiveAbilities.register();
+
+		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
+			if (entity instanceof ServerPlayer player && PlayerCharacters.get(player.getUUID()).isPresent()) {
+				SkillItems.removeAll(player);
+				PassiveAbilities.clearPassives(player);
+				PlayerCharacters.clear(player.getUUID());
+				ActiveAbilities.clearCooldowns(player.getUUID());
+			}
+			return true;
+		});
 	}
 
 	public static Identifier id(String path) {
