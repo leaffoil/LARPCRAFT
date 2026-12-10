@@ -1,0 +1,192 @@
+# LARPCRAFT Development Log
+
+## Project state
+
+- Minecraft 26.3
+- Fabric
+- Java 25
+- Characters implemented: Gojo, Ayanokoji, Goku, Light Yagami, Herobrine
+- Commands: `/larp`, `/unlarp`, `/larpinfo`
+- Tooling: Gradle, opencode
+
+## Known issues
+
+- Character assignment and cooldowns are in memory only and reset on server restart; skills become inert until `/larp` is run again
+- Cooldown values appear both as numbers and as text in descriptions
+
+## Next up
+
+- Centralize cooldown constants
+- Polish Goku, Light Yagami, and Herobrine
+
+## Log
+
+## 2026-12-10
+
+### Done
+
+- Recloned the project to `~/Projects/LARPCRAFT` and attached it to opencode
+- Ran a full read-only review of the project; the build passed
+- Cooldown key made per-character and cooldown entries pruned on player disconnect
+- `clearPassives()` changed to remove only mod-applied effects (ambient and not visible)
+- Player death now ends the larp: skill items removed, passives cleared, character assignment removed, cooldowns pruned
+
+### Verified
+
+- Death handling with `keepInventory` on: skill items are removed on `/kill`
+- Cooldown key and disconnect pruning: implemented, in-game verification pending
+- `clearPassives()` ambient/not-visible filtering: implemented, in-game verification pending
+
+### Decisions
+
+- Dying ends the larp; the player must run `/larp` again
+- Review findings rejected after checking the code: `sound(level, null, ...)` is correct, since `null` means exclude nobody so the caster hears it; `removeAll()` matches by item type plus `ITEM_NAME`, so vanilla and anvil-renamed items are safe
+- Items stashed in chests or dropped on the ground survive `/larp` and `/unlarp`; accepted as a known limitation
+
+### Notes
+
+- Run and test with `./gradlew runClient` (client) and `./gradlew runServer` (needs `eula=true` in `run/eula.txt`)
+
+## 2026-12-03
+
+### Done
+
+- Goku and Light Yagami are working, and Herobrine was added
+
+### Verified
+
+- Not recorded
+
+### Decisions
+
+- Not recorded
+
+### Notes
+
+- Not recorded
+
+## 2026-11-28
+
+### Done
+
+- Moved development to Arch Linux, started work on Goku and Light Yagami, and made area skills hit only hostile mobs
+
+### Verified
+
+- Not recorded
+
+### Decisions
+
+- Not recorded
+
+### Notes
+
+- Not recorded
+
+## 2026-11-18
+
+### Done
+
+- Added skill sounds and the `/larpinfo` command
+
+### Verified
+
+- Not recorded
+
+### Decisions
+
+- Not recorded
+
+### Notes
+
+- Not recorded
+
+## 2026-11-03
+
+### Done
+
+- First working `.jar` file
+
+### Verified
+
+- Not recorded
+
+### Decisions
+
+- Not recorded
+
+### Notes
+
+- Not recorded
+
+## 2026-10-31
+
+### Done
+
+- Added character skills, items and `/unlarp`
+
+### Verified
+
+- Not recorded
+
+### Decisions
+
+- Not recorded
+
+### Notes
+
+- Not recorded
+
+## 2026-10-24
+
+### Done
+
+- `/larp <character>` now shows the character's skills
+
+### Verified
+
+- Not recorded
+
+### Decisions
+
+- Not recorded
+
+### Notes
+
+- Not recorded
+
+## 2026-10-22
+
+### Done
+
+- `/larp` now works and shows the available characters (Gojo and Ayanokoji)
+
+### Verified
+
+- Not recorded
+
+### Decisions
+
+- Not recorded
+
+### Notes
+
+- Not recorded
+
+## 2026-10-21
+
+### Done
+
+- Started the project and added the `/larp` command (it didn't do anything yet)
+
+### Verified
+
+- Not recorded
+
+### Decisions
+
+- Not recorded
+
+### Notes
+
+- Not recorded

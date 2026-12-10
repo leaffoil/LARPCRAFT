@@ -71,14 +71,7 @@ On Windows, use `.\gradlew` instead of `./gradlew`. For general setup help, see 
 
 ## Development log
 
-- **October 21, 2026** - Started the project and added the `/larp` command (it didn't do anything yet)
-- **October 22, 2026** - `/larp` now works and shows the available characters (Gojo and Ayanokoji)
-- **October 24, 2026** - `/larp <character>` now shows the character's skills
-- **October 31, 2026** - Added character skills, items and `/unlarp`
-- **November 3, 2026** - First working `.jar` file
-- **November 18, 2026** - Added skill sounds and the `/larpinfo` command
-- **November 28, 2026** - Moved development to Arch Linux, started work on Goku and Light Yagami, and made area skills hit only hostile mobs
-- **December 3, 2026** - Goku and Light Yagami are working, and Herobrine was added
+See [docs/PROGRESS.md](docs/PROGRESS.md) for the full log.
 
 ## Disclaimer
 
