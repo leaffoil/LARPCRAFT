@@ -29,6 +29,12 @@
 - Deferred design questions: area skills hit targets through walls; a whiffed Kamehameha still consumes the cooldown; the passive refresh clears the particle-visible flag on active skill buffs; active skill buffs persist after `/unlarp` and character switch; creative players can use skills.
 - Build verified, in-game verification pending.
 
+### Gojo
+
+- Fixed: Hollow Purple no longer heals undead hostile mobs. `INSTANT_DAMAGE` heals `#minecraft:undead`, so it now deals the same 24 damage directly to every hostile target.
+- Deferred design questions: area skills hit targets through walls; a whiffed Blue or Hollow Purple still consumes the cooldown; the passive refresh clears the particle-visible flag on active skill buffs; active skill buffs persist after `/unlarp` and character switch; creative players can use skills.
+- Build verified, in-game verification pending.
+
 ## 2026-12-10
 
 ### Done

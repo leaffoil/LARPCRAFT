@@ -117,7 +117,7 @@ public class ActiveAbilities {
             }
             case 3 -> {
                 for (LivingEntity target : nearbyHostile(player, level, 10)) {
-                    target.addEffect(new MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 2, false, true, true));
+                    target.hurtServer(player.level(), target.damageSources().magic(), 24.0f);
                     target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1, false, true, true));
                 }
                 sound(level, player, SoundEvents.WARDEN_SONIC_BOOM, 1.0f, 1.0f);
