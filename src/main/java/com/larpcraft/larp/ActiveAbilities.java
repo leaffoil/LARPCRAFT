@@ -23,6 +23,7 @@ import net.minecraft.world.level.Level;
 
 public class ActiveAbilities {
 
+    private static final int TICKS_PER_SECOND = 20;
     private static final int COOLDOWN_SKILL_1 = 400;
     private static final int COOLDOWN_SKILL_2 = 600;
     private static final int COOLDOWN_ULTIMATE = 2400;
@@ -52,7 +53,7 @@ public class ActiveAbilities {
             int now = PassiveAbilities.currentTick();
             Integer last = LAST_USED.get(key);
             if (last != null && now - last < cooldown) {
-                int secondsLeft = (cooldown - (now - last)) / 20 + 1;
+                int secondsLeft = (cooldown - (now - last)) / TICKS_PER_SECOND + 1;
                 serverPlayer.sendSystemMessage(Component.literal("Skill on cooldown: " + secondsLeft + "s"));
                 sound(level, serverPlayer, SoundEvents.DISPENSER_FAIL, 1.0f, 1.0f);
                 return InteractionResult.FAIL;
@@ -76,12 +77,16 @@ public class ActiveAbilities {
         LAST_USED.keySet().removeIf(key -> key.startsWith(prefix));
     }
 
-    private static int cooldownTicks(int slot) {
+    static int cooldownTicks(int slot) {
         return switch (slot) {
             case 1 -> COOLDOWN_SKILL_1;
             case 2 -> COOLDOWN_SKILL_2;
             default -> COOLDOWN_ULTIMATE;
         };
+    }
+
+    static String formatCooldown(int ticks) {
+        return ticks / TICKS_PER_SECOND + "s";
     }
 
     private static boolean activate(ServerPlayer player, Level level, String characterId, int slot) {
