@@ -168,7 +168,7 @@ public class ActiveAbilities {
         switch (slot) {
             case 1 -> {
                 for (LivingEntity target : nearbyHostile(player, level, 10)) {
-                    target.addEffect(new MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 1, false, true, true));
+                    target.hurtServer(player.level(), target.damageSources().magic(), 12.0f);
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1, false, true, true));
                 }
                 sound(level, player, SoundEvents.BLAZE_SHOOT, 1.0f, 0.6f);
