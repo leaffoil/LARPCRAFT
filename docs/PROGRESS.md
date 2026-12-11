@@ -47,6 +47,12 @@
 - Deferred design questions: area skills hit targets through walls; the `nearbyHostile` box means diagonal reach exceeds the stated radius; the ultimate's self Resistance persists after `/unlarp` and character switch; creative players can use skills.
 - Build verified, in-game verification pending.
 
+### Herobrine
+
+- Reviewed, no changes needed.
+- Deferred design questions: area skills hit targets through walls; the `nearbyHostile` box means diagonal reach exceeds the stated radius; Phantom Step's Slow Falling overlaps the passive and can be extended by it; active skill buffs persist after `/unlarp` and character switch; creative players can use skills.
+- Build verified, in-game verification pending.
+
 ## 2026-12-10
 
 ### Done
