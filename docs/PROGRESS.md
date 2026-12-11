@@ -35,6 +35,12 @@
 - Deferred design questions: area skills hit targets through walls; a whiffed Blue or Hollow Purple still consumes the cooldown; the passive refresh clears the particle-visible flag on active skill buffs; active skill buffs persist after `/unlarp` and character switch; creative players can use skills.
 - Build verified, in-game verification pending.
 
+### Ayanokoji
+
+- Reviewed, no changes needed.
+- Deferred design questions: area skills hit targets through walls; the `nearbyHostile` box means diagonal reach exceeds the stated radius; a whiffed Manipulate still consumes the cooldown; the passive refresh clears the particle-visible flag on active skill buffs; active skill buffs persist after `/unlarp` and character switch; creative players can use skills.
+- Build verified, in-game verification pending.
+
 ## 2026-12-10
 
 ### Done
