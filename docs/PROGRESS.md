@@ -12,12 +12,19 @@
 ## Known issues
 
 - Character assignment and cooldowns are in memory only and reset on server restart; skills become inert until `/larp` is run again
-- Cooldown values appear both as numbers and as text in descriptions
+- Items stored in chests or dropped on the ground are not removed by `/larp` or `/unlarp`, so a player can stash a set and retrieve it later (accepted limitation)
 
 ## Next up
 
-- Centralize cooldown constants
-- Polish Goku, Light Yagami, and Herobrine
+- Decide the deferred design questions from the character polish:
+  - Area skills hit targets through walls.
+  - The `nearbyHostile` box means diagonal reach exceeds the stated radius.
+  - A whiffed area skill still consumes the cooldown.
+  - The passive refresh clears the particle-visible flag on active skill buffs.
+  - Active skill buffs persist after `/unlarp` and character switch.
+  - Creative players can use skills.
+  - Phantom Step's Slow Falling overlaps the passive and can be extended by it.
+- Persist larp state across server restarts (optional)
 
 ## Log
 
