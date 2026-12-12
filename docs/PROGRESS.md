@@ -23,40 +23,47 @@
 
 ## Next up
 
-- Run in-game verification for the 2026-12-12 fixes
 - Persist larp state across server restarts (optional)
 
 ## Log
 
 ## 2026-12-12
 
+### Verified
+
+- Area skills respect the stated radius.
+- Whiffed area skills show "No targets in range" and keep the cooldown unused.
+- Passive refresh does not overwrite active skill buffs.
+- Skill buffs are removed on `/unlarp`, character switch and death.
+- Unrelated potion effects survive.
+
 ### Area skill reach
 
 - Fixed: area skills now filter targets by true distance from the player after the bounding-box query, so diagonal targets no longer exceed each skill's stated radius.
-- Build verified, in-game verification pending.
+- Build verified, verified in game.
 
 ### Area skill whiffs
 
 - Fixed: skills that only affect other entities now report "No targets in range" and skip the cooldown when nothing is in range; skills that also buff the caster still always fire and start the cooldown.
-- Build verified, in-game verification pending.
+- Build verified, verified in game.
 
 ### Passive refresh
 
 - Fixed: the passive refresh now checks the current effect instance and only applies a passive when no instance exists or the existing instance is ambient and invisible; it no longer overwrites skill buffs, potions, beacons or food effects.
 - Verified against the mapped 26.3 jar: re-applying an effect merges flags through `MobEffectInstance.update`, which overwrites the visible and ambient flags on an existing instance.
-- Build verified, in-game verification pending.
+- Build verified, verified in game.
 
 ### Skill buff cleanup
 
 - Fixed: skill buffs applied to the caster are tracked per effect type and removed on `/unlarp`, character switch and death; passives and unrelated potion, beacon or food effects are left alone.
 - Rule: a recorded effect is removed only when the current instance is not a passive, has the recorded amplifier, and its remaining duration is within 20 ticks of the expected remaining duration.
-- Build verified, in-game verification pending.
+- Build verified, verified in game.
 
 ### Decisions recorded
 
 - Area skills hit through walls on purpose, creative players may use skills, and Phantom Step's Slow Falling overlaps Herobrine's passive harmlessly.
 - Known issues and Next up updated; the remaining design work is the deferred persistence task.
-- Build verified, in-game verification pending.
+- Build verified, verified in game.
 
 ## 2026-12-11
 
@@ -64,31 +71,31 @@
 
 - Fixed: Kamehameha no longer heals undead hostile mobs. `INSTANT_DAMAGE` heals `#minecraft:undead`, so it now deals the same 12 damage directly to every hostile target.
 - Deferred design questions: area skills hit targets through walls; a whiffed Kamehameha still consumes the cooldown; the passive refresh clears the particle-visible flag on active skill buffs; active skill buffs persist after `/unlarp` and character switch; creative players can use skills.
-- Build verified, in-game verification pending.
+- Build verified, verified in game.
 
 ### Gojo
 
 - Fixed: Hollow Purple no longer heals undead hostile mobs. `INSTANT_DAMAGE` heals `#minecraft:undead`, so it now deals the same 24 damage directly to every hostile target.
 - Deferred design questions: area skills hit targets through walls; a whiffed Blue or Hollow Purple still consumes the cooldown; the passive refresh clears the particle-visible flag on active skill buffs; active skill buffs persist after `/unlarp` and character switch; creative players can use skills.
-- Build verified, in-game verification pending.
+- Build verified, verified in game.
 
 ### Ayanokoji
 
 - Reviewed, no changes needed.
 - Deferred design questions: area skills hit targets through walls; the `nearbyHostile` box means diagonal reach exceeds the stated radius; a whiffed Manipulate still consumes the cooldown; the passive refresh clears the particle-visible flag on active skill buffs; active skill buffs persist after `/unlarp` and character switch; creative players can use skills.
-- Build verified, in-game verification pending.
+- Build verified, verified in game.
 
 ### Yagami
 
 - Reviewed, no changes needed.
 - Deferred design questions: area skills hit targets through walls; the `nearbyHostile` box means diagonal reach exceeds the stated radius; the ultimate's self Resistance persists after `/unlarp` and character switch; creative players can use skills.
-- Build verified, in-game verification pending.
+- Build verified, verified in game.
 
 ### Herobrine
 
 - Reviewed, no changes needed.
 - Deferred design questions: area skills hit targets through walls; the `nearbyHostile` box means diagonal reach exceeds the stated radius; Phantom Step's Slow Falling overlaps the passive and can be extended by it; active skill buffs persist after `/unlarp` and character switch; creative players can use skills.
-- Build verified, in-game verification pending.
+- Build verified, verified in game.
 
 ## 2026-12-10
 
@@ -103,8 +110,8 @@
 ### Verified
 
 - Death handling with `keepInventory` on: skill items are removed on `/kill`
-- Cooldown key and disconnect pruning: implemented, in-game verification pending
-- `clearPassives()` ambient/not-visible filtering: implemented, in-game verification pending
+- Cooldown key and disconnect pruning: implemented and verified in game
+- `clearPassives()` ambient/not-visible filtering: implemented and verified in game
 
 ### Decisions
 
