@@ -9,21 +9,21 @@
 - Commands: `/larp`, `/unlarp`, `/larpinfo`
 - Tooling: Gradle, opencode
 
+## Accepted decisions
+
+- Area skills hit targets through walls on purpose.
+- Creative players may use skills.
+- Phantom Step's Slow Falling overlaps Herobrine's passive harmlessly.
+
 ## Known issues
 
 - Character assignment and cooldowns are in memory only and reset on server restart; skills become inert until `/larp` is run again
 - Items stored in chests or dropped on the ground are not removed by `/larp` or `/unlarp`, so a player can stash a set and retrieve it later (accepted limitation)
+- Skill buff tracking is pruned on disconnect, so a skill buff that outlives a disconnect is not removed by `/unlarp` after reconnecting (accepted limitation)
 
 ## Next up
 
-- Decide the deferred design questions from the character polish:
-  - Area skills hit targets through walls.
-  - The `nearbyHostile` box means diagonal reach exceeds the stated radius.
-  - A whiffed area skill still consumes the cooldown.
-  - The passive refresh clears the particle-visible flag on active skill buffs.
-  - Active skill buffs persist after `/unlarp` and character switch.
-  - Creative players can use skills.
-  - Phantom Step's Slow Falling overlaps the passive and can be extended by it.
+- Run in-game verification for the 2026-12-12 fixes
 - Persist larp state across server restarts (optional)
 
 ## Log
@@ -50,6 +50,12 @@
 
 - Fixed: skill buffs applied to the caster are tracked per effect type and removed on `/unlarp`, character switch and death; passives and unrelated potion, beacon or food effects are left alone.
 - Rule: a recorded effect is removed only when the current instance is not a passive, has the recorded amplifier, and its remaining duration is within 20 ticks of the expected remaining duration.
+- Build verified, in-game verification pending.
+
+### Decisions recorded
+
+- Area skills hit through walls on purpose, creative players may use skills, and Phantom Step's Slow Falling overlaps Herobrine's passive harmlessly.
+- Known issues and Next up updated; the remaining design work is the deferred persistence task.
 - Build verified, in-game verification pending.
 
 ## 2026-12-11
