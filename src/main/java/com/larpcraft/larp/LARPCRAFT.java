@@ -25,6 +25,7 @@ public class LARPCRAFT implements ModInitializer {
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
 			if (entity instanceof ServerPlayer player && PlayerCharacters.get(player.getUUID()).isPresent()) {
 				SkillItems.removeAll(player);
+				SkillBuffs.clear(player);
 				PassiveAbilities.clearPassives(player);
 				PlayerCharacters.clear(player.getUUID());
 				ActiveAbilities.clearCooldowns(player.getUUID());

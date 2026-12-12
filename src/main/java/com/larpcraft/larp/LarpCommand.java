@@ -60,6 +60,7 @@ public class LarpCommand {
         ServerPlayer player = context.getSource().getPlayerOrException();
 
         SkillItems.removeAll(player);
+        SkillBuffs.clear(player);
         PassiveAbilities.clearPassives(player);
 
         PlayerCharacters.set(player.getUUID(), character.id());
@@ -81,6 +82,7 @@ public class LarpCommand {
 
         PlayerCharacters.clear(player.getUUID());
         SkillItems.removeAll(player);
+        SkillBuffs.clear(player);
         PassiveAbilities.clearPassives(player);
 
         reply(context, "You stopped larping.");

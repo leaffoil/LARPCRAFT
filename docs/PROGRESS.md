@@ -46,6 +46,12 @@
 - Verified against the mapped 26.3 jar: re-applying an effect merges flags through `MobEffectInstance.update`, which overwrites the visible and ambient flags on an existing instance.
 - Build verified, in-game verification pending.
 
+### Skill buff cleanup
+
+- Fixed: skill buffs applied to the caster are tracked per effect type and removed on `/unlarp`, character switch and death; passives and unrelated potion, beacon or food effects are left alone.
+- Rule: a recorded effect is removed only when the current instance is not a passive, has the recorded amplifier, and its remaining duration is within 20 ticks of the expected remaining duration.
+- Build verified, in-game verification pending.
+
 ## 2026-12-11
 
 ### Goku

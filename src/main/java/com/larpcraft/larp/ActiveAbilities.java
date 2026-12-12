@@ -68,8 +68,10 @@ public class ActiveAbilities {
             return InteractionResult.SUCCESS;
         });
 
-        ServerPlayConnectionEvents.DISCONNECT.register((listener, server) ->
-                clearCooldowns(listener.player.getUUID()));
+        ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> {
+            clearCooldowns(listener.player.getUUID());
+            SkillBuffs.clear(listener.player.getUUID());
+        });
     }
 
     public static void clearCooldowns(UUID playerId) {
@@ -115,7 +117,7 @@ public class ActiveAbilities {
                 say(player, "Cursed Technique Lapse: Blue!");
             }
             case 2 -> {
-                player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100, 4, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.RESISTANCE, 100, 4, false, true, true));
                 sound(level, player, SoundEvents.BEACON_ACTIVATE, 1.0f, 1.5f);
                 say(player, "Infinity!");
             }
@@ -141,8 +143,8 @@ public class ActiveAbilities {
     private static boolean ayanokoji(ServerPlayer player, Level level, int slot) {
         switch (slot) {
             case 1 -> {
-                player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 200, 0, false, false, true));
-                player.addEffect(new MobEffectInstance(MobEffects.SPEED, 200, 2, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.INVISIBILITY, 200, 0, false, false, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.SPEED, 200, 2, false, true, true));
                 sound(level, player, SoundEvents.ENDERMAN_TELEPORT, 1.0f, 1.2f);
                 say(player, "Observe...");
             }
@@ -163,9 +165,9 @@ public class ActiveAbilities {
                     target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 200, 0, false, true, true));
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 2, false, true, true));
                 }
-                player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 300, 1, false, true, true));
-                player.addEffect(new MobEffectInstance(MobEffects.SPEED, 300, 3, false, true, true));
-                player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 300, 0, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.STRENGTH, 300, 1, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.SPEED, 300, 3, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.RESISTANCE, 300, 0, false, true, true));
                 sound(level, player, SoundEvents.END_PORTAL_SPAWN, 1.0f, 1.0f);
                 say(player, "Welcome to the White Room.");
             }
@@ -191,19 +193,19 @@ public class ActiveAbilities {
                 say(player, "Kame... hame... HA!");
             }
             case 2 -> {
-                player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 200, 1, false, true, true));
-                player.addEffect(new MobEffectInstance(MobEffects.SPEED, 200, 2, false, true, true));
-                player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 300, 2, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.STRENGTH, 200, 1, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.SPEED, 200, 2, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.HUNGER, 300, 2, false, true, true));
                 sound(level, player, SoundEvents.FIRECHARGE_USE, 1.0f, 0.8f);
                 say(player, "Kaioken!");
             }
             case 3 -> {
-                player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 600, 2, false, true, true));
-                player.addEffect(new MobEffectInstance(MobEffects.SPEED, 600, 2, false, true, true));
-                player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 600, 1, false, true, true));
-                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 600, 0, false, true, true));
-                player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 600, 1, false, true, true));
-                player.addEffect(new MobEffectInstance(MobEffects.GLOWING, 600, 0, false, false, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.STRENGTH, 600, 2, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.SPEED, 600, 2, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.RESISTANCE, 600, 1, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.REGENERATION, 600, 0, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.JUMP_BOOST, 600, 1, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.GLOWING, 600, 0, false, false, true));
                 sound(level, player, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.0f, 1.0f);
                 say(player, "Super Saiyan!");
             }
@@ -243,7 +245,7 @@ public class ActiveAbilities {
                     target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1, false, true, true));
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 1, false, true, true));
                 }
-                player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 200, 1, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.RESISTANCE, 200, 1, false, true, true));
                 sound(level, player, SoundEvents.WITHER_AMBIENT, 1.0f, 0.8f);
                 say(player, "I am the god of the new world.");
             }
@@ -269,9 +271,9 @@ public class ActiveAbilities {
                 say(player, "...");
             }
             case 2 -> {
-                player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 160, 0, false, false, true));
-                player.addEffect(new MobEffectInstance(MobEffects.SPEED, 160, 1, false, true, true));
-                player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.INVISIBILITY, 160, 0, false, false, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.SPEED, 160, 1, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0, false, true, true));
                 sound(level, player, SoundEvents.PHANTOM_AMBIENT, 1.0f, 0.5f);
                 say(player, "You vanish into the dark.");
             }
@@ -281,8 +283,8 @@ public class ActiveAbilities {
                     target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 160, 1, false, true, true));
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 160, 1, false, true, true));
                 }
-                player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 240, 1, false, true, true));
-                player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 240, 0, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.STRENGTH, 240, 1, false, true, true));
+                SkillBuffs.apply(player, new MobEffectInstance(MobEffects.RESISTANCE, 240, 0, false, true, true));
                 sound(level, player, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.0f, 0.5f);
                 say(player, "Herobrine is watching.");
             }
