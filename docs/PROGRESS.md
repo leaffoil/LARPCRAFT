@@ -40,6 +40,12 @@
 - Fixed: skills that only affect other entities now report "No targets in range" and skip the cooldown when nothing is in range; skills that also buff the caster still always fire and start the cooldown.
 - Build verified, in-game verification pending.
 
+### Passive refresh
+
+- Fixed: the passive refresh now checks the current effect instance and only applies a passive when no instance exists or the existing instance is ambient and invisible; it no longer overwrites skill buffs, potions, beacons or food effects.
+- Verified against the mapped 26.3 jar: re-applying an effect merges flags through `MobEffectInstance.update`, which overwrites the visible and ambient flags on an existing instance.
+- Build verified, in-game verification pending.
+
 ## 2026-12-11
 
 ### Goku

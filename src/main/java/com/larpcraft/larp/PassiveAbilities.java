@@ -33,27 +33,34 @@ public class PassiveAbilities {
     public static void apply(ServerPlayer player, String characterId) {
         switch (characterId) {
             case "gojo" -> {
-                player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, DURATION, 1, true, false, true));
-                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, DURATION, 0, true, false, true));
+                applyPassive(player, new MobEffectInstance(MobEffects.RESISTANCE, DURATION, 1, true, false, true));
+                applyPassive(player, new MobEffectInstance(MobEffects.NIGHT_VISION, DURATION, 0, true, false, true));
             }
             case "ayanokoji" -> {
-                player.addEffect(new MobEffectInstance(MobEffects.SPEED, DURATION, 1, true, false, true));
-                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, DURATION, 0, true, false, true));
+                applyPassive(player, new MobEffectInstance(MobEffects.SPEED, DURATION, 1, true, false, true));
+                applyPassive(player, new MobEffectInstance(MobEffects.NIGHT_VISION, DURATION, 0, true, false, true));
             }
             case "goku" -> {
-                player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, DURATION, 0, true, false, true));
-                player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, DURATION, 0, true, false, true));
+                applyPassive(player, new MobEffectInstance(MobEffects.STRENGTH, DURATION, 0, true, false, true));
+                applyPassive(player, new MobEffectInstance(MobEffects.JUMP_BOOST, DURATION, 0, true, false, true));
             }
             case "yagami" -> {
-                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, DURATION, 0, true, false, true));
-                player.addEffect(new MobEffectInstance(MobEffects.HASTE, DURATION, 0, true, false, true));
+                applyPassive(player, new MobEffectInstance(MobEffects.NIGHT_VISION, DURATION, 0, true, false, true));
+                applyPassive(player, new MobEffectInstance(MobEffects.HASTE, DURATION, 0, true, false, true));
             }
             case "herobrine" -> {
-                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, DURATION, 0, true, false, true));
-                player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, DURATION, 0, true, false, true));
+                applyPassive(player, new MobEffectInstance(MobEffects.NIGHT_VISION, DURATION, 0, true, false, true));
+                applyPassive(player, new MobEffectInstance(MobEffects.SLOW_FALLING, DURATION, 0, true, false, true));
             }
             default -> {
             }
+        }
+    }
+
+    private static void applyPassive(ServerPlayer player, MobEffectInstance effect) {
+        MobEffectInstance current = player.getEffect(effect.getEffect());
+        if (current == null || current.isAmbient() && !current.isVisible()) {
+            player.addEffect(effect);
         }
     }
 
