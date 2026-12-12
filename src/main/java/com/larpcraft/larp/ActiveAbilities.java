@@ -270,18 +270,20 @@ public class ActiveAbilities {
     }
 
     private static List<LivingEntity> nearbyHostile(ServerPlayer player, Level level, double radius) {
+        double radiusSqr = radius * radius;
         return level.getEntitiesOfClass(
                 LivingEntity.class,
                 player.getBoundingBox().inflate(radius),
-                entity -> entity != player && entity instanceof Enemy
+                entity -> entity != player && entity instanceof Enemy && player.distanceToSqr(entity) <= radiusSqr
         );
     }
 
     private static List<LivingEntity> nearbyAll(ServerPlayer player, Level level, double radius) {
+        double radiusSqr = radius * radius;
         return level.getEntitiesOfClass(
                 LivingEntity.class,
                 player.getBoundingBox().inflate(radius),
-                entity -> entity != player
+                entity -> entity != player && player.distanceToSqr(entity) <= radiusSqr
         );
     }
 

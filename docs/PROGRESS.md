@@ -28,6 +28,13 @@
 
 ## Log
 
+## 2026-12-12
+
+### Area skill reach
+
+- Fixed: area skills now filter targets by true distance from the player after the bounding-box query, so diagonal targets no longer exceed each skill's stated radius.
+- Build verified, in-game verification pending.
+
 ## 2026-12-11
 
 ### Goku
