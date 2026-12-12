@@ -35,6 +35,11 @@
 - Fixed: area skills now filter targets by true distance from the player after the bounding-box query, so diagonal targets no longer exceed each skill's stated radius.
 - Build verified, in-game verification pending.
 
+### Area skill whiffs
+
+- Fixed: skills that only affect other entities now report "No targets in range" and skip the cooldown when nothing is in range; skills that also buff the caster still always fire and start the cooldown.
+- Build verified, in-game verification pending.
+
 ## 2026-12-11
 
 ### Goku

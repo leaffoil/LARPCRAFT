@@ -103,7 +103,11 @@ public class ActiveAbilities {
     private static boolean gojo(ServerPlayer player, Level level, int slot) {
         switch (slot) {
             case 1 -> {
-                for (LivingEntity target : nearbyHostile(player, level, 8)) {
+                List<LivingEntity> targets = nearbyHostile(player, level, 8);
+                if (!hasTargets(player, targets)) {
+                    return false;
+                }
+                for (LivingEntity target : targets) {
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 3, false, true, true));
                     target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false, true));
                 }
@@ -116,7 +120,11 @@ public class ActiveAbilities {
                 say(player, "Infinity!");
             }
             case 3 -> {
-                for (LivingEntity target : nearbyHostile(player, level, 10)) {
+                List<LivingEntity> targets = nearbyHostile(player, level, 10);
+                if (!hasTargets(player, targets)) {
+                    return false;
+                }
+                for (LivingEntity target : targets) {
                     target.hurtServer(player.level(), target.damageSources().magic(), 24.0f);
                     target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1, false, true, true));
                 }
@@ -139,7 +147,11 @@ public class ActiveAbilities {
                 say(player, "Observe...");
             }
             case 2 -> {
-                for (LivingEntity target : nearbyHostile(player, level, 8)) {
+                List<LivingEntity> targets = nearbyHostile(player, level, 8);
+                if (!hasTargets(player, targets)) {
+                    return false;
+                }
+                for (LivingEntity target : targets) {
                     target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1, false, true, true));
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 1, false, true, true));
                 }
@@ -167,7 +179,11 @@ public class ActiveAbilities {
     private static boolean goku(ServerPlayer player, Level level, int slot) {
         switch (slot) {
             case 1 -> {
-                for (LivingEntity target : nearbyHostile(player, level, 10)) {
+                List<LivingEntity> targets = nearbyHostile(player, level, 10);
+                if (!hasTargets(player, targets)) {
+                    return false;
+                }
+                for (LivingEntity target : targets) {
                     target.hurtServer(player.level(), target.damageSources().magic(), 12.0f);
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1, false, true, true));
                 }
@@ -203,7 +219,7 @@ public class ActiveAbilities {
             case 1 -> {
                 LivingEntity target = nearestHostile(player, level, 15);
                 if (target == null) {
-                    say(player, "No hostile target nearby.");
+                    say(player, "No targets in range");
                     return false;
                 }
                 target.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 2, false, true, true));
@@ -211,7 +227,11 @@ public class ActiveAbilities {
                 say(player, "A name is written in the Death Note.");
             }
             case 2 -> {
-                for (LivingEntity target : nearbyAll(player, level, 24)) {
+                List<LivingEntity> targets = nearbyAll(player, level, 24);
+                if (!hasTargets(player, targets)) {
+                    return false;
+                }
+                for (LivingEntity target : targets) {
                     target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 300, 0, false, false, true));
                 }
                 sound(level, player, SoundEvents.BEACON_POWER_SELECT, 1.0f, 1.4f);
@@ -237,7 +257,11 @@ public class ActiveAbilities {
     private static boolean herobrine(ServerPlayer player, Level level, int slot) {
         switch (slot) {
             case 1 -> {
-                for (LivingEntity target : nearbyHostile(player, level, 12)) {
+                List<LivingEntity> targets = nearbyHostile(player, level, 12);
+                if (!hasTargets(player, targets)) {
+                    return false;
+                }
+                for (LivingEntity target : targets) {
                     target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 160, 0, false, true, true));
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 160, 1, false, true, true));
                 }
@@ -265,6 +289,14 @@ public class ActiveAbilities {
             default -> {
                 return false;
             }
+        }
+        return true;
+    }
+
+    private static boolean hasTargets(ServerPlayer player, List<LivingEntity> targets) {
+        if (targets.isEmpty()) {
+            say(player, "No targets in range");
+            return false;
         }
         return true;
     }
