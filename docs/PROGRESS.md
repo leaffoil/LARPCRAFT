@@ -5,7 +5,7 @@
 - Minecraft 26.3
 - Fabric
 - Java 25
-- Characters implemented: Gojo, Ayanokoji, Goku, Light Yagami, Herobrine
+- Characters implemented: Gojo, Ayanokoji, Goku, Light Yagami, Herobrine, Dio, Saitama
 - Commands: `/larp`, `/unlarp`, `/larpinfo`
 - Tooling: Gradle, opencode
 
@@ -14,18 +14,51 @@
 - Area skills hit targets through walls on purpose.
 - Creative players may use skills.
 - Phantom Step's Slow Falling overlaps Herobrine's passive harmlessly.
+- The World freezes mobs with `setNoAi` and entity tags; tagged mobs are restored by `ServerEntityEvents.ENTITY_LOAD` after a restart or chunk reload.
+- Frozen players are blocked with interaction callbacks plus Slowness, Mining Fatigue and a temporary jump-strength modifier instead of packet cancellation.
+- Saitama's knockback resistance is a transient `KNOCKBACK_RESISTANCE` modifier with a fixed identifier.
+- Clock is used by both Light Yagami and Dio; item names keep the two skill items separate.
 
 ## Known issues
 
 - Character assignment and cooldowns are in memory only and reset on server restart; skills become inert until `/larp` is run again
 - Items stored in chests or dropped on the ground are not removed by `/larp` or `/unlarp`, so a player can stash a set and retrieve it later (accepted limitation)
 - Skill buff tracking is pruned on disconnect, so a skill buff that outlives a disconnect is not removed by `/unlarp` after reconnecting (accepted limitation)
+- The World's frozen-player lock has not been verified in game; movement may not be fully blocked without a packet mixin
+- Jump Boost cannot be negative in 26.3 because `MobEffectInstance.MIN_AMPLIFIER` is 0, so The World uses a jump-strength modifier instead
+- A frozen player who disconnects may keep the remaining Slowness and Mining Fatigue if the player save happens before the freeze effects are removed
 
 ## Next up
 
+- Verify The World's frozen-player lock in game and add a mapped packet mixin only if the current approach clearly fails
 - Persist larp state across server restarts (optional)
 
 ## Log
+
+## 2026-12-13
+
+### Dio
+
+- Added the Dio larp with permanent Night Vision and Speed I.
+- Skill 1, Knife Throw: fires five fast, non-pickable arrows that are discarded after 40 ticks.
+- Skill 2, Muda Rush: eight damage hits over about 1.75s on the nearest living entity in front; resets `damageCooldownTime` before each hit and uses the player as the damage source.
+- Ultimate, The World: freezes mobs and other players within 12 blocks for 100 ticks. Mobs get `setNoAi` plus an entity tag recording their previous AI state. Players get Slowness VII, Mining Fatigue V and a temporary jump-strength modifier, and are teleported back to their frozen position on release.
+- Cleanup runs on effect end, `/unlarp`, character switch, death and disconnect. Tagged mobs are restored from `ServerEntityEvents.ENTITY_LOAD` after a server restart or chunk reload.
+- Build verified with `./gradlew build`. In-game testing pending.
+
+### Saitama
+
+- Added the Saitama larp with permanent Strength I, Resistance I and a transient `KNOCKBACK_RESISTANCE` modifier of +1.0.
+- Skill 1, Consecutive Punches: eight fast damage hits over about 1.4s on the nearest living entity in front.
+- Skill 2, Ground Slam: damages and knocks back living entities within 6 blocks, with explosion and cloud particles plus a dragon fireball sound.
+- Ultimate, Serious Punch: picks the nearest target in a 20-block line, deals 30 damage to it and 20 damage to every other living entity in the line, and launches them along the look direction with a large particle line and thunder sound.
+- Knockback resistance is removed on `/unlarp`, character switch, death and disconnect.
+- Build verified with `./gradlew build`. In-game testing pending.
+
+### Notes
+
+- Existing skill items are all non-placeable items; the new items are also non-placeable, and the existing `UseItemCallback` success/failure result cancels item use. No extra block-placement guard was needed.
+- No comments were added to any source file.
 
 ## 2026-12-12
 
