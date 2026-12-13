@@ -52,6 +52,10 @@ public class PassiveAbilities {
                 applyPassive(player, new MobEffectInstance(MobEffects.NIGHT_VISION, DURATION, 0, true, false, true));
                 applyPassive(player, new MobEffectInstance(MobEffects.SLOW_FALLING, DURATION, 0, true, false, true));
             }
+            case "dio" -> {
+                applyPassive(player, new MobEffectInstance(MobEffects.NIGHT_VISION, DURATION, 0, true, false, true));
+                applyPassive(player, new MobEffectInstance(MobEffects.SPEED, DURATION, 0, true, false, true));
+            }
             default -> {
             }
         }

@@ -35,6 +35,11 @@ public class CharacterRegistry {
                 "Herobrine",
                 "A silent figure with white eyes who haunts every world."
         ));
+        add(new LarpCharacter(
+                "dio",
+                "Dio Brando",
+                "An immortal vampire who stops time itself."
+        ));
     }
 
     private static void add(LarpCharacter character) {

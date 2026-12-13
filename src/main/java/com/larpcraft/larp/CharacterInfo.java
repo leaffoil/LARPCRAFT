@@ -38,6 +38,11 @@ public class CharacterInfo {
                             + "Skill 1 - Haunting Gaze (Ghast Tear, " + c1 + " cooldown): hostile mobs within 12 blocks get Blindness and Slowness II for 8s.\n"
                             + "Skill 2 - Phantom Step (Phantom Membrane, " + c2 + " cooldown): you get Invisibility, Speed II and Slow Falling for 8s.\n"
                             + "Ultimate - Wrath of Herobrine (Diamond, " + c3 + " cooldown): hostile mobs within 16 blocks get Wither III for 6s plus Weakness II and Slowness II for 8s, and you get Strength II and Resistance I for 12s.";
+            case "dio" ->
+                    "Passive - Vampiric Agility: always on. Night Vision and Speed I.\n"
+                            + "Skill 1 - Knife Throw (Iron Nugget, " + c1 + " cooldown): throws a volley of five fast knives in the direction you are looking, each dealing 4 damage.\n"
+                            + "Skill 2 - Muda Rush (Gold Nugget, " + c2 + " cooldown): eight rapid hits on the nearest entity in front over about 2s.\n"
+                            + "Ultimate - The World (Clock, " + c3 + " cooldown): freezes mobs and other players within 12 blocks for 5s while you stay free to move and attack.";
             default -> "No skills yet.";
         };
     }

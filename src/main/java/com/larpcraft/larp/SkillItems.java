@@ -41,6 +41,11 @@ public class SkillItems {
                     new Def(Items.GHAST_TEAR, "Haunting Gaze"),
                     new Def(Items.PHANTOM_MEMBRANE, "Phantom Step"),
                     new Def(Items.DIAMOND, "Wrath of Herobrine")
+            ),
+            "dio", List.of(
+                    new Def(Items.IRON_NUGGET, "Knife Throw"),
+                    new Def(Items.GOLD_NUGGET, "Muda Rush"),
+                    new Def(Items.CLOCK, "The World")
             )
     );
 

@@ -49,4 +49,24 @@ public class SkillBuffs {
     public static void clear(UUID playerId) {
         APPLIED.remove(playerId);
     }
+
+    public static void remove(ServerPlayer player, Holder<MobEffect> effect) {
+        Map<Holder<MobEffect>, Applied> applied = APPLIED.get(player.getUUID());
+        if (applied == null) {
+            return;
+        }
+        Applied record = applied.remove(effect);
+        if (record == null) {
+            return;
+        }
+        MobEffectInstance current = player.getEffect(effect);
+        if (current == null || current.isAmbient() && !current.isVisible()) {
+            return;
+        }
+        int now = PassiveAbilities.currentTick();
+        int remaining = record.duration() - (now - record.tick());
+        if (current.getAmplifier() == record.amplifier() && Math.abs(current.getDuration() - remaining) <= 20) {
+            player.removeEffect(effect);
+        }
+    }
 }

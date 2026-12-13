@@ -1,14 +1,17 @@
 package com.larpcraft.larp;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -18,8 +21,13 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public class ActiveAbilities {
 
@@ -29,11 +37,16 @@ public class ActiveAbilities {
     private static final int COOLDOWN_ULTIMATE = 2400;
 
     private static final Map<String, Integer> LAST_USED = new HashMap<>();
+    private static final List<ArrowRemoval> ARROWS = new ArrayList<>();
 
     public static void register() {
         UseItemCallback.EVENT.register((player, level, hand) -> {
             if (!(player instanceof ServerPlayer serverPlayer) || serverPlayer.isSpectator()) {
                 return InteractionResult.PASS;
+            }
+
+            if (TimeStop.isFrozen(serverPlayer.getUUID())) {
+                return InteractionResult.FAIL;
             }
 
             Optional<String> chosen = PlayerCharacters.get(serverPlayer.getUUID());
@@ -68,15 +81,40 @@ public class ActiveAbilities {
             return InteractionResult.SUCCESS;
         });
 
+        ServerTickEvents.END_SERVER_TICK.register(server -> tickArrows());
+
         ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> {
             clearCooldowns(listener.player.getUUID());
             SkillBuffs.clear(listener.player.getUUID());
+            ComboHits.cancel(listener.player.getUUID());
+            TimeStop.forget(listener.player);
         });
     }
 
     public static void clearCooldowns(UUID playerId) {
         String prefix = playerId + ":";
         LAST_USED.keySet().removeIf(key -> key.startsWith(prefix));
+    }
+
+    private static void tickArrows() {
+        for (int i = ARROWS.size() - 1; i >= 0; i--) {
+            ArrowRemoval removal = ARROWS.get(i);
+            if (removal.arrow.isRemoved() || --removal.ticks <= 0) {
+                removal.arrow.discard();
+                ARROWS.remove(i);
+            }
+        }
+    }
+
+    private static final class ArrowRemoval {
+
+        private final Arrow arrow;
+        private int ticks;
+
+        private ArrowRemoval(Arrow arrow, int ticks) {
+            this.arrow = arrow;
+            this.ticks = ticks;
+        }
     }
 
     static int cooldownTicks(int slot) {
@@ -98,6 +136,7 @@ public class ActiveAbilities {
             case "goku" -> goku(player, level, slot);
             case "yagami" -> yagami(player, level, slot);
             case "herobrine" -> herobrine(player, level, slot);
+            case "dio" -> dio(player, level, slot);
             default -> false;
         };
     }
@@ -295,6 +334,45 @@ public class ActiveAbilities {
         return true;
     }
 
+    private static boolean dio(ServerPlayer player, Level level, int slot) {
+        switch (slot) {
+            case 1 -> {
+                ServerLevel serverLevel = player.level();
+                Vec3 look = player.getLookAngle();
+                for (int i = 0; i < 5; i++) {
+                    Arrow arrow = new Arrow(serverLevel, player, new ItemStack(Items.ARROW), ItemStack.EMPTY);
+                    arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
+                    arrow.setBaseDamage(4.0);
+                    arrow.setCritArrow(true);
+                    arrow.shoot(look.x, look.y, look.z, 2.0f, 3.0f);
+                    serverLevel.addFreshEntity(arrow);
+                    ARROWS.add(new ArrowRemoval(arrow, 40));
+                }
+                sound(level, player, SoundEvents.ARROW_SHOOT, 1.0f, 1.2f);
+                say(player, "Knife Throw!");
+            }
+            case 2 -> {
+                LivingEntity target = nearestInFront(player, level, 4.0, 0.5);
+                if (target == null) {
+                    say(player, "No targets in front");
+                    return false;
+                }
+                ComboHits.start(player, target, 8, 5, 2.0f, SoundEvents.PLAYER_ATTACK_STRONG, 1.0f);
+                sound(level, player, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 1.0f);
+                say(player, "MUDA MUDA MUDA!");
+            }
+            case 3 -> {
+                TimeStop.start(player);
+                sound(level, player, SoundEvents.BEACON_DEACTIVATE, 1.0f, 0.6f);
+                say(player, "The World!");
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static boolean hasTargets(ServerPlayer player, List<LivingEntity> targets) {
         if (targets.isEmpty()) {
             say(player, "No targets in range");
@@ -319,6 +397,36 @@ public class ActiveAbilities {
                 player.getBoundingBox().inflate(radius),
                 entity -> entity != player && player.distanceToSqr(entity) <= radiusSqr
         );
+    }
+
+    private static List<LivingEntity> nearbyLiving(ServerPlayer player, Level level, double radius) {
+        double radiusSqr = radius * radius;
+        return level.getEntitiesOfClass(
+                LivingEntity.class,
+                player.getBoundingBox().inflate(radius),
+                entity -> entity != player
+                        && entity.isAlive()
+                        && !(entity instanceof Player other && other.isSpectator())
+                        && player.distanceToSqr(entity) <= radiusSqr
+        );
+    }
+
+    private static LivingEntity nearestInFront(ServerPlayer player, Level level, double radius, double minDot) {
+        Vec3 look = player.getLookAngle();
+        LivingEntity best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (LivingEntity entity : nearbyLiving(player, level, radius)) {
+            Vec3 offset = entity.position().subtract(player.position());
+            if (offset.lengthSqr() < 1.0E-4 || offset.normalize().dot(look) < minDot) {
+                continue;
+            }
+            double distance = player.distanceToSqr(entity);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = entity;
+            }
+        }
+        return best;
     }
 
     private static LivingEntity nearestHostile(ServerPlayer player, Level level, double radius) {
@@ -364,6 +472,10 @@ public class ActiveAbilities {
                     + "Skill 1 (Ghast Tear): Haunting Gaze\n"
                     + "Skill 2 (Phantom Membrane): Phantom Step\n"
                     + "Ultimate (Diamond): Wrath of Herobrine";
+            case "dio" -> "Passive: Vampiric Agility (always on)\n"
+                    + "Skill 1 (Iron Nugget): Knife Throw\n"
+                    + "Skill 2 (Gold Nugget): Muda Rush\n"
+                    + "Ultimate (Clock): The World";
             default -> "";
         };
     }

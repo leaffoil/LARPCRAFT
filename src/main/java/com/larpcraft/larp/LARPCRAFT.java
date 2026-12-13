@@ -21,14 +21,20 @@ public class LARPCRAFT implements ModInitializer {
 		LarpCommand.register();
 		PassiveAbilities.register();
 		ActiveAbilities.register();
+		ComboHits.register();
+		TimeStop.register();
 
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
-			if (entity instanceof ServerPlayer player && PlayerCharacters.get(player.getUUID()).isPresent()) {
-				SkillItems.removeAll(player);
-				SkillBuffs.clear(player);
-				PassiveAbilities.clearPassives(player);
-				PlayerCharacters.clear(player.getUUID());
-				ActiveAbilities.clearCooldowns(player.getUUID());
+			if (entity instanceof ServerPlayer player) {
+				TimeStop.forget(player);
+				ComboHits.cancel(player.getUUID());
+				if (PlayerCharacters.get(player.getUUID()).isPresent()) {
+					SkillItems.removeAll(player);
+					SkillBuffs.clear(player);
+					PassiveAbilities.clearPassives(player);
+					PlayerCharacters.clear(player.getUUID());
+					ActiveAbilities.clearCooldowns(player.getUUID());
+				}
 			}
 			return true;
 		});

@@ -59,6 +59,8 @@ public class LarpCommand {
         LarpCharacter character = found.get();
         ServerPlayer player = context.getSource().getPlayerOrException();
 
+        TimeStop.stopIfOwner(player);
+        ComboHits.cancel(player.getUUID());
         SkillItems.removeAll(player);
         SkillBuffs.clear(player);
         PassiveAbilities.clearPassives(player);
@@ -81,6 +83,8 @@ public class LarpCommand {
         }
 
         PlayerCharacters.clear(player.getUUID());
+        TimeStop.stopIfOwner(player);
+        ComboHits.cancel(player.getUUID());
         SkillItems.removeAll(player);
         SkillBuffs.clear(player);
         PassiveAbilities.clearPassives(player);
