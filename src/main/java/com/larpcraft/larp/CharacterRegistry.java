@@ -40,6 +40,11 @@ public class CharacterRegistry {
                 "Dio Brando",
                 "An immortal vampire who stops time itself."
         ));
+        add(new LarpCharacter(
+                "saitama",
+                "Saitama",
+                "A bored hero who ends every fight with one punch."
+        ));
     }
 
     private static void add(LarpCharacter character) {

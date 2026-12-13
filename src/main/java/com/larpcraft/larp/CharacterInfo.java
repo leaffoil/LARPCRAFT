@@ -43,6 +43,11 @@ public class CharacterInfo {
                             + "Skill 1 - Knife Throw (Iron Nugget, " + c1 + " cooldown): throws a volley of five fast knives in the direction you are looking, each dealing 4 damage.\n"
                             + "Skill 2 - Muda Rush (Gold Nugget, " + c2 + " cooldown): eight rapid hits on the nearest entity in front over about 2s.\n"
                             + "Ultimate - The World (Clock, " + c3 + " cooldown): freezes mobs and other players within 12 blocks for 5s while you stay free to move and attack.";
+            case "saitama" ->
+                    "Passive - One Punch Physiology: always on. Strength I, Resistance I and complete knockback resistance.\n"
+                            + "Skill 1 - Consecutive Punches (Iron Ingot, " + c1 + " cooldown): eight fast hits on the nearest entity in front over about 1.5s.\n"
+                            + "Skill 2 - Ground Slam (Breeze Rod, " + c2 + " cooldown): damages and knocks back all living things within 6 blocks, with a shockwave.\n"
+                            + "Ultimate - Serious Punch (Mace, " + c3 + " cooldown): a massive hit on the nearest target in front that damages and launches everything in a 20-block line.";
             default -> "No skills yet.";
         };
     }

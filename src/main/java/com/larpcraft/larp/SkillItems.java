@@ -46,6 +46,11 @@ public class SkillItems {
                     new Def(Items.IRON_NUGGET, "Knife Throw"),
                     new Def(Items.GOLD_NUGGET, "Muda Rush"),
                     new Def(Items.CLOCK, "The World")
+            ),
+            "saitama", List.of(
+                    new Def(Items.IRON_INGOT, "Consecutive Punches"),
+                    new Def(Items.BREEZE_ROD, "Ground Slam"),
+                    new Def(Items.MACE, "Serious Punch")
             )
     );
 

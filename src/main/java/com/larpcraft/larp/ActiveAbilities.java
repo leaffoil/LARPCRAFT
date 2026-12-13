@@ -10,6 +10,7 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -84,10 +85,11 @@ public class ActiveAbilities {
         ServerTickEvents.END_SERVER_TICK.register(server -> tickArrows());
 
         ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> {
+            TimeStop.forget(listener.player);
+            ComboHits.cancel(listener.player.getUUID());
             clearCooldowns(listener.player.getUUID());
             SkillBuffs.clear(listener.player.getUUID());
-            ComboHits.cancel(listener.player.getUUID());
-            TimeStop.forget(listener.player);
+            PassiveAbilities.clearKnockbackResistance(listener.player);
         });
     }
 
@@ -137,6 +139,7 @@ public class ActiveAbilities {
             case "yagami" -> yagami(player, level, slot);
             case "herobrine" -> herobrine(player, level, slot);
             case "dio" -> dio(player, level, slot);
+            case "saitama" -> saitama(player, level, slot);
             default -> false;
         };
     }
@@ -344,7 +347,7 @@ public class ActiveAbilities {
                     arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
                     arrow.setBaseDamage(4.0);
                     arrow.setCritArrow(true);
-                    arrow.shoot(look.x, look.y, look.z, 2.0f, 3.0f);
+                    arrow.shoot(look.x, look.y, look.z, 2.0f, 1.0f);
                     serverLevel.addFreshEntity(arrow);
                     ARROWS.add(new ArrowRemoval(arrow, 40));
                 }
@@ -365,6 +368,76 @@ public class ActiveAbilities {
                 TimeStop.start(player);
                 sound(level, player, SoundEvents.BEACON_DEACTIVATE, 1.0f, 0.6f);
                 say(player, "The World!");
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean saitama(ServerPlayer player, Level level, int slot) {
+        switch (slot) {
+            case 1 -> {
+                LivingEntity target = nearestInFront(player, level, 4.0, 0.5);
+                if (target == null) {
+                    say(player, "No targets in front");
+                    return false;
+                }
+                ComboHits.start(player, target, 8, 4, 2.5f, SoundEvents.PLAYER_ATTACK_STRONG, 1.2f);
+                sound(level, player, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 1.2f);
+                say(player, "Consecutive Punches!");
+            }
+            case 2 -> {
+                List<LivingEntity> targets = nearbyLiving(player, level, 6.0);
+                if (!hasTargets(player, targets)) {
+                    return false;
+                }
+                for (LivingEntity target : targets) {
+                    target.hurtServer(player.level(), player.damageSources().playerAttack(player), 8.0f);
+                    Vec3 push = target.position().subtract(player.position());
+                    if (push.lengthSqr() > 1.0E-4) {
+                        Vec3 horizontal = push.normalize().scale(1.2);
+                        target.push(horizontal.x, 0.6, horizontal.z);
+                    }
+                }
+                ServerLevel serverLevel = player.level();
+                serverLevel.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY(), player.getZ(), 4, 1.5, 0.2, 1.5, 0.0);
+                serverLevel.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 40, 2.5, 0.4, 2.5, 0.05);
+                sound(level, player, SoundEvents.DRAGON_FIREBALL_EXPLODE, 1.0f, 0.8f);
+                say(player, "Ground Slam!");
+            }
+            case 3 -> {
+                List<LivingEntity> targets = lineTargets(player, level, 20.0, 3.0);
+                if (!hasTargets(player, targets)) {
+                    return false;
+                }
+                LivingEntity primary = null;
+                double bestDistance = Double.MAX_VALUE;
+                for (LivingEntity target : targets) {
+                    double distance = player.distanceToSqr(target);
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        primary = target;
+                    }
+                }
+                Vec3 look = player.getLookAngle().normalize();
+                for (LivingEntity target : targets) {
+                    float damage = target == primary ? 30.0f : 20.0f;
+                    target.damageCooldownTime = 0;
+                    target.hurtServer(player.level(), player.damageSources().playerAttack(player), damage);
+                    target.push(look.x * 3.0, 1.2, look.z * 3.0);
+                }
+                Vec3 origin = player.position();
+                ServerLevel serverLevel = player.level();
+                serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER, origin.x, origin.y + 1.0, origin.z, 1, 0.0, 0.0, 0.0, 0.0);
+                for (int i = 1; i <= 10; i++) {
+                    Vec3 point = origin.add(look.scale(i * 2.0));
+                    serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER, point.x, point.y + 1.0, point.z, 1, 0.0, 0.0, 0.0, 0.0);
+                    serverLevel.sendParticles(ParticleTypes.CRIT, point.x, point.y + 1.0, point.z, 20, 1.0, 1.0, 1.0, 0.3);
+                }
+                sound(level, player, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.0f, 1.0f);
+                say(player, "Serious Punch!");
             }
             default -> {
                 return false;
@@ -429,6 +502,24 @@ public class ActiveAbilities {
         return best;
     }
 
+    private static List<LivingEntity> lineTargets(ServerPlayer player, Level level, double length, double halfWidth) {
+        Vec3 look = player.getLookAngle().normalize();
+        Vec3 origin = player.position();
+        List<LivingEntity> targets = new ArrayList<>();
+        for (LivingEntity entity : nearbyLiving(player, level, length)) {
+            Vec3 offset = entity.position().subtract(origin);
+            double along = offset.dot(look);
+            if (along <= 0.0 || along > length) {
+                continue;
+            }
+            Vec3 perpendicular = offset.subtract(look.scale(along));
+            if (perpendicular.length() <= halfWidth) {
+                targets.add(entity);
+            }
+        }
+        return targets;
+    }
+
     private static LivingEntity nearestHostile(ServerPlayer player, Level level, double radius) {
         LivingEntity best = null;
         double bestDistance = Double.MAX_VALUE;
@@ -476,6 +567,10 @@ public class ActiveAbilities {
                     + "Skill 1 (Iron Nugget): Knife Throw\n"
                     + "Skill 2 (Gold Nugget): Muda Rush\n"
                     + "Ultimate (Clock): The World";
+            case "saitama" -> "Passive: One Punch Physiology (always on)\n"
+                    + "Skill 1 (Iron Ingot): Consecutive Punches\n"
+                    + "Skill 2 (Breeze Rod): Ground Slam\n"
+                    + "Ultimate (Mace): Serious Punch";
             default -> "";
         };
     }

@@ -59,6 +59,11 @@ public class LarpCommand {
         LarpCharacter character = found.get();
         ServerPlayer player = context.getSource().getPlayerOrException();
 
+        if (TimeStop.isFrozen(player.getUUID())) {
+            context.getSource().sendFailure(Component.literal("You are frozen in time."));
+            return 0;
+        }
+
         TimeStop.stopIfOwner(player);
         ComboHits.cancel(player.getUUID());
         SkillItems.removeAll(player);
@@ -76,6 +81,11 @@ public class LarpCommand {
 
     private static int unlarp(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
+
+        if (TimeStop.isFrozen(player.getUUID())) {
+            context.getSource().sendFailure(Component.literal("You are frozen in time."));
+            return 0;
+        }
 
         if (PlayerCharacters.get(player.getUUID()).isEmpty()) {
             context.getSource().sendFailure(Component.literal("You are not larping as anyone."));
