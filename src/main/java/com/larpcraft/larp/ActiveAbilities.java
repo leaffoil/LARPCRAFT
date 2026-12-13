@@ -343,7 +343,7 @@ public class ActiveAbilities {
                 ServerLevel serverLevel = player.level();
                 Vec3 look = player.getLookAngle();
                 for (int i = 0; i < 5; i++) {
-                    Arrow arrow = new Arrow(serverLevel, player, new ItemStack(Items.ARROW), ItemStack.EMPTY);
+                    Arrow arrow = new Arrow(serverLevel, player, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
                     arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
                     arrow.setBaseDamage(4.0);
                     arrow.setCritArrow(true);
